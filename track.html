@@ -60,7 +60,7 @@ if(!force&&Date.now()-lastSend<2000)return;
 lastSend=Date.now();
 const p=last,o=await info();
 const ex=await extraDetails();
-const body={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,speed:p.coords.speed,heading:p.coords.heading,alt_acc:p.coords.altitudeAccuracy,gps_ts:p.timestamp,alt:p.coords.altitude,updated_at:new Date().toISOString(),device:dev,screen:screen.width+'×'+screen.height,...o,...ex};
+const body={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,speed:p.coords.speed,heading:p.coords.heading,updated_at:new Date().toISOString(),battery:o.battery??null,charging:o.charging??null,online:o.online??true};
 try{
 const r=await fetch(SUPA_URL+'/rest/v1/sessions?id=eq.'+id,{method:'PATCH',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
 fetch(SUPA_URL+'/rest/v1/location_history',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({session_id:id,lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,speed:p.coords.speed,heading:p.coords.heading,recorded_at:new Date().toISOString()})}).catch(()=>{});
