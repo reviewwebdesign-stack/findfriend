@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FriendFind Admin Login</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;display:flex;align-items:center;
+ justify-content:center;padding:20px;
+ font-family:system-ui,sans-serif;
+ background:#0f172a;color:#fff
+}
+.card{
+ width:100%;max-width:380px;padding:28px;
+ background:#1e293b;border:1px solid #334155;
+ border-radius:18px
+}
+h2{margin:0 0 8px;font-size:23px}
+p{color:#94a3b8;font-size:14px;margin:0 0 24px}
+label{display:block;font-size:14px;margin:14px 0 7px}
+input{
+ width:100%;padding:13px;border-radius:10px;
+ border:1px solid #475569;background:#0f172a;
+ color:white;font-size:15px
+}
+button{
+ width:100%;padding:14px;margin-top:20px;
+ border:0;border-radius:10px;background:#2563eb;
+ color:white;font-size:16px;font-weight:700
+}
+#msg{margin-top:16px;font-size:14px;line-height:1.6}
+</style>
+</head>
+<body>
+<div class="card">
+<h2>FriendFind Admin</h2>
+<p>আপনার অ্যাডমিন অ্যাকাউন্ট দিয়ে লগইন করুন।</p>
+
+<label>ইমেইল</label>
+<input id="email" type="email" placeholder="আপনার ইমেইল">
+
+<label>পাসওয়ার্ড</label>
+<input id="password" type="password" placeholder="আপনার পাসওয়ার্ড">
+
+<button id="login">লগইন করুন</button>
+<div id="msg"></div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const sb=supabase.createClient(SUPA_URL,SUPA_KEY);
+const msg=document.getElementById('msg');
+const btn=document.getElementById('login');
+
+btn.onclick=async()=>{
+ const email=document.getElementById('email').value.trim();
+ const password=document.getElementById('password').value;
+
+ if(!email||!password){
+  msg.textContent='ইমেইল ও পাসওয়ার্ড লিখুন।';
+  return;
+ }
+
+ btn.disabled=true;
+ btn.textContent='লগইন হচ্ছে...';
+ msg.textContent='';
+
+ try{
+  const {data,error}=await sb.auth.signInWithPassword({email,password});
+  if(error)throw error;
+
+  const {data:admin,error:checkError}=await sb
+   .from('ff_admins')
+   .select('user_id')
+   .eq('user_id',data.user.id)
+   .maybeSingle();
+
+  if(checkError)throw checkError;
+
+  if(!admin){
+   await sb.auth.signOut();
+   throw new Error('এই অ্যাকাউন্টের Admin অনুমতি নেই।');
+  }
+
+  msg.style.color='#4ade80';
+  msg.textContent='লগইন সফল। অ্যাডমিন পেজে যাচ্ছেন...';
+  location.href='admin.html';
+
+ }catch(e){
+  msg.style.color='#fca5a5';
+  msg.textContent='সমস্যা: '+e.message;
+  btn.disabled=false;
+  btn.textContent='লগইন করুন';
+ }
+};
+</script>
+</body>
+</html>
