@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>লোকেশন শেয়ার করুন</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,sans-serif;background:linear-gradient(160deg,#0f172a,#1e293b);color:#fff;padding:20px}
+.card{width:100%;max-width:380px;background:#1e293b;border:1px solid #334155;border-radius:20px;padding:28px 22px;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.ic{font-size:46px;margin-bottom:6px}
+h1{font-size:21px;margin:6px 0 10px}
+p{color:#cbd5e1;font-size:15px;line-height:1.7;margin:0 0 22px}
+button{width:100%;padding:17px;border:0;border-radius:14px;background:#22c55e;color:#fff;font-size:18px;font-weight:700}
+button:disabled{background:#15803d;opacity:.9}
+#s{margin-top:18px;font-size:15px;color:#e2e8f0;line-height:1.6;min-height:24px}
+.note{margin-top:18px;font-size:12px;color:#94a3b8;line-height:1.6}
+</style></head><body>
+<div class="card">
+<div class="ic">📍</div>
+<h1>আপনার লোকেশন শেয়ার করুন</h1>
+<p>আপনার একজন বন্ধু আপনার নিরাপত্তা নিয়ে চিন্তিত। নিচের বাটনে ক্লিক করে অনুমতি দিন, যাতে তারা দ্রুত আপনার কাছে পৌঁছাতে পারে।</p>
+<button id="b">লোকেশন শেয়ার করুন</button>
+<div id="s"></div>
+<div class="note">সাহায্যের উদ্দেশ্যে আপনার অবস্থান, ফোনের ব্যাটারি ও ইন্টারনেট সংযোগের তথ্য আপনার বন্ধুকে জানানো হবে। পেজটি খোলা রাখুন।</div>
+</div>
+<script src="config.js"></script><script>
+const id=new URLSearchParams(location.search).get('id');
+const s=t=>document.getElementById('s').textContent=t;
+const b=document.getElementById('b');
+let last=null,bat=null,dev='',lastSend=0,started=false;
+(async()=>{try{const u=navigator.userAgentData;if(u){const h=await u.getHighEntropyValues(['model','platformVersion']);const br=(u.brands||[]).filter(x=>!/Not/i.test(x.brand)).pop();dev=[h.model,u.platform+' '+(h.platformVersion||''),br?br.brand:''].filter(x=>x&&x.trim()).join(' • ')}else{dev=navigator.platform}}catch(e){dev=navigator.platform||''}})();
+async function info(){
+const o={online:navigator.onLine};
+try{if(navigator.getBattery){if(!bat){bat=await navigator.getBattery();bat.onlevelchange=bat.onchargingchange=()=>send(true)}o.battery=Math.round(bat.level*100);o.charging=bat.charging}}catch(e){}
+const c=navigator.connection||navigator.mozConnection;
+if(c){o.net_type=c.type||null;o.net_eff=c.effectiveType||null;o.net_speed=c.downlink||null;o.net_rtt=c.rtt||null}
+return o}
+async function send(force){
+if(!last)return;
+if(!force&&Date.now()-lastSend<2000)return;
+lastSend=Date.now();
+const p=last,o=await info();
+const body={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,speed:p.coords.speed,heading:p.coords.heading,alt:p.coords.altitude,updated_at:new Date().toISOString(),device:dev,screen:screen.width+'×'+screen.height,...o};
+try{
+const r=await fetch(SUPA_URL+'/rest/v1/sessions?id=eq.'+id,{method:'PATCH',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+if(!r.ok)throw new Error(r.status);
+b.disabled=true;b.textContent='✅ লোকেশন শেয়ার চলছে';
+s('আপনার তথ্য সফলভাবে পাঠানো হচ্ছে। অনুগ্রহ করে এই পেজটি খোলা রাখুন।');
+}catch(e){s('⚠️ ইন্টারনেট সংযোগে সমস্যা, আবার চেষ্টা করা হচ্ছে...')}
+}
+b.onclick=()=>{
+if(!id)return s('❌ লিঙ্কটি সঠিক নয়। আবার লিঙ্কটি খুলুন।');
+if(!navigator.geolocation)return s('❌ এই ব্রাউজারে লোকেশন সাপোর্ট নেই।');
+s('⏳ অনুমতির অপেক্ষা করা হচ্ছে...');
+navigator.geolocation.watchPosition(p=>{last=p;send(false);if(!started){started=true;setInterval(()=>send(true),5000)}},
+e=>s(e.code==1?'❌ অনুমতি দেওয়া হয়নি। ব্রাউজারের সেটিং থেকে লোকেশন অনুমতি দিন, তারপর আবার চেষ্টা করুন।':'❌ লোকেশন পাওয়া যাচ্ছে না। ফোনের GPS চালু করুন।'),
+{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+try{navigator.wakeLock.request('screen')}catch(e){}
+};
+</script></body></html>
