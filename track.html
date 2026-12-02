@@ -64,9 +64,9 @@ const body={lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,s
 try{
 const r=await fetch(SUPA_URL+'/rest/v1/sessions?id=eq.'+id,{method:'PATCH',headers:{apikey:SUPA_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
 fetch(SUPA_URL+'/rest/v1/location_history',{method:'POST',headers:{apikey:SUPA_KEY,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({session_id:id,lat:p.coords.latitude,lng:p.coords.longitude,acc:p.coords.accuracy,speed:p.coords.speed,heading:p.coords.heading,recorded_at:new Date().toISOString()})}).catch(()=>{});
-if(!r.ok)throw new Error(r.status);
+if(!r.ok){const t=await r.text().catch(()=>'');throw new Error(r.status+' '+t.slice(0,120))}
 s(' এমবির অনুরোধ করা হচ্ছে অপেক্ষা করুন।');
-}catch(e){s('⚠️ ইন্টারনেট সংযোগে সমস্যা, আবার চেষ্টা করা হচ্ছে...')}
+}catch(e){console.error('SEND_ERR:',e);s('⚠️ সংযোগ সমস্যা ('+(e&&e.message?e.message.slice(0,80):'ত্রুটি')+'), আবার চেষ্টা করা হচ্ছে...')}
 }
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
 let pc=null,camStream=null,svAfter=0,svTimer=null,svBusy=false;
