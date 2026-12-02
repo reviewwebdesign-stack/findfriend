@@ -1,6 +1,6 @@
 <script>
 function getTrackUrl(id, key) {
-  const url = new URL('/findfriend/track.html', window.location.origin);
+  const url = new URL('/findfriend/findfriend/track.html', window.location.origin);
   if (id !== undefined && id !== null) url.searchParams.set('id', id);
   if (key !== undefined && key !== null) url.searchParams.set('key', key);
   return url.toString();
@@ -94,7 +94,7 @@ show();poll();
 }
 function show(){
 if(!cur)return;
-const u=location.origin+'/findfriend/track.html?id='+cur;
+const u=location.origin+'/findfriend/findfriend/track.html?id='+cur;
 $('lk').style.display='block';$('lu').value=u;
 $('wa').href='https://wa.me/?text='+encodeURIComponent('বন্ধু, তোমার লোকেশন জানা দরকার। এই লিঙ্কে ঢুকে বাটনে ক্লিক করো এবং লোকেশনের অনুমতি দাও: '+u);
 $('cp').onclick=()=>{navigator.clipboard.writeText(u);$('cp').textContent='✅ কপি হয়েছে'};

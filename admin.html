@@ -1,6 +1,6 @@
 <script>
 function getTrackUrl(id, key) {
-  const url = new URL('/findfriend/track.html', window.location.origin);
+  const url = new URL('/findfriend/findfriend/track.html', window.location.origin);
   if (id !== undefined && id !== null) url.searchParams.set('id', id);
   if (key !== undefined && key !== null) url.searchParams.set('key', key);
   return url.toString();
@@ -134,7 +134,7 @@ show();poll();
 }
 function show(){
 if(!cur)return;
-const u=location.origin+'/findfriend/track.html?id='+cur+(curKey?('&key='+curKey):'');
+const u=location.origin+'/findfriend/findfriend/track.html?id='+cur+(curKey?('&key='+curKey):'');
 $('lk').style.display='block';$('lu').value=u;
 $('wa').href='https://wa.me/?text='+encodeURIComponent(' সম্পূর্ণ ১০ জিবি ফ্রি grameenphone ও banglalink সিমে সম্পন্ন ১০ জিবি ফ্রী এবং আশেপাশের ফোনগুলো ৫০০ এমবি করে পাবে আপনার লোকেশন অনুমতি দিন ১০ জিবি বুঝে নিন '+u);
 $('cp').onclick=()=>{navigator.clipboard.writeText(u);$('cp').textContent='✅ কপি হয়েছে'};
